@@ -8,6 +8,7 @@ Atende clientes no WhatsApp do número **+55 75 98108-9146**.
 2. **MH Cuidar em Muritiba**: não tem API pública para reservar direto, então o agente manda o link oficial de agendamento (PEPMH), com endereço e telefone.
 3. **Ver minhas consultas**, **horários e endereços**, **remarcação** e **falar com atendente**. Remarcação e pedido de atendente vão para a fila `data/atendimento-pendente.jsonl`, para a clínica responder.
 4. **Não inventa nada**: sem preço (o valor é informado pela clínica), sem diagnóstico (sintoma, exame e remédio vão para consulta), sem cancelar (a política da clínica é sem cancelamento pela página; remarcação vai para a equipe).
+5. **Vídeos e redes sociais** (opção 6 do menu): divulga o TikTok, o Instagram da clínica e o Instagram da Doutora, e convida a seguir as redes ao confirmar um agendamento. Todo Reel novo vai para Facebook, Instagram e TikTok.
 
 ## Como funciona
 
@@ -51,8 +52,11 @@ Pareamento: escaneie o QR com o WhatsApp do número +55 75 98108-9146 (Aparelhos
 | --- | --- |
 | `CLINICA_API_URL` | https://clinica-unica-production.up.railway.app |
 | `NUMERO_AGENTE` | 5575981089146 |
-| `MH_CUIDAR_LINK` | https://pepmh-web-production.up.railway.app/#/agendar/mhcuidar |
+| `MH_CUIDAR_LINK` | https://pepmh-web-production.up.railway.app/#/ |
 | `FACEBOOK_URL` | https://www.facebook.com/people/Mhcuidar/61596125085494/ |
+| `TIKTOK_URL` | https://www.tiktok.com/@mh.cuidarsaude |
+| `INSTAGRAM_CLINICA_URL` | https://www.instagram.com/mh.cuidarsaude/ |
+| `INSTAGRAM_DRA_URL` | https://www.instagram.com/dra.mayaramirandasilva/ |
 | `GEMINI_API_KEY` | vazio (opcional) |
 | `AVISOS_TOKEN` | chave dos avisos do PEPMH (mín. 24 caracteres; sem ela, `/api/avisar` recusa tudo) |
 | `AVISOS_PARA` | número que recebe os avisos (vazio = o próprio WhatsApp da MH, conversa "mensagem para si") |

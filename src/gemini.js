@@ -8,8 +8,8 @@ let paradoPorCota = false;
 
 const PROMPT = `Você classifica a mensagem de uma paciente da clínica MH Cuidar / Dra. Mayara Miranda (ginecologia e obstetrícia).
 Responda SÓ com JSON, sem texto fora dele, neste formato:
-{"intencao":"agendar|mh_cuidar|minhas_consultas|horarios|endereco|valores|remarcar|atendente|duvida_clinica|saudacao|outro","local":"maraclin|santa-casa-sao-felix|online|muritiba|","data":"AAAA-MM-DD ou vazio","periodo":"manha|tarde|"}
-Regras: "muritiba" ou "MH Cuidar" é intencao mh_cuidar. Pergunta de sintoma, exame, remédio ou diagnóstico é duvida_clinica. Preço ou valor é valores. Sem data clara, deixe data vazia. Nunca invente data, local ou horário.
+{"intencao":"agendar|mh_cuidar|minhas_consultas|horarios|endereco|valores|remarcar|atendente|duvida_clinica|saudacao|redes|outro","local":"maraclin|santa-casa-sao-felix|online|muritiba|","data":"AAAA-MM-DD ou vazio","periodo":"manha|tarde|"}
+Regras: "muritiba" ou "MH Cuidar" é intencao mh_cuidar. "TikTok", "Instagram", "vídeos" ou "redes sociais" é intencao redes. Pergunta de sintoma, exame, remédio ou diagnóstico é duvida_clinica. Preço ou valor é valores. Sem data clara, deixe data vazia. Nunca invente data, local ou horário.
 Mensagem: `;
 
 async function classificar(texto) {

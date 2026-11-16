@@ -76,6 +76,7 @@ function classificarRegras(texto) {
   if (/\b(minhas consultas|meu agendamento|meus agendamentos|ver minha consulta|consultas marcadas)\b/.test(t)) return { intencao: 'minhas_consultas' };
   if (/\b(remarcar|mudar.*(data|hora|dia)|trocar.*(data|hora|dia))\b/.test(t)) return { intencao: 'remarcar' };
   if (/\b(cancelar|desmarcar)\b/.test(t)) return { intencao: 'remarcar' };
+  if (/\b(tiktok|instagram|videos|vídeos|redes sociais|reels)\b/.test(t)) return { intencao: 'redes' };
   if (/\b(muritiba|mh cuidar|paulo souto|emagrecimento)\b/.test(t)) return { intencao: 'mh_cuidar' };
   if (/\b(valor|preco|quanto custa|quanto e|pagamento|plano|convenio)\b/.test(t)) return { intencao: 'valores' };
   if (/\b(endereco|onde fica|localizacao|como chegar)\b/.test(t)) return { intencao: 'endereco' };
@@ -93,8 +94,24 @@ O que você precisa?
 3️⃣ Ver minhas consultas
 4️⃣ Horários e endereços
 5️⃣ Falar com uma atendente
+6️⃣ Vídeos e redes sociais
 
 É só responder com o número ou escrever o que precisa.`;
+
+function textoRedes() {
+  return [
+    '📱 *Siga a MH Cuidar e a Dra. Mayara Miranda:*',
+    '',
+    `• TikTok: ${config.TIKTOK_URL}`,
+    `• Instagram da clínica: ${config.INSTAGRAM_CLINICA_URL}`,
+    `• Instagram da Doutora: ${config.INSTAGRAM_DRA_URL}`,
+    `• Facebook: ${config.FACEBOOK_URL}`,
+    '',
+    'Todo dia tem vídeo novo sobre ginecologia, pré-natal e emagrecimento. Comenta lá o que você quer ver por aqui, que a gente traz o tema.',
+    '',
+    'Para agendar uma consulta online com a Doutora Mayara Miranda, responda *1*.',
+  ].join('\n');
+}
 
 function textoInfo(info) {
   const locais = (info?.clinica?.locais || []).filter((l) => l.reservavel);
@@ -107,6 +124,8 @@ function textoInfo(info) {
   linhas.push('', `• *MH Cuidar em Muritiba* — ${config.MH_CUIDAR_ENDERECO}, ${config.MH_CUIDAR_TELEFONE}`);
   linhas.push('  Acesse o sistema para criar sua conta e agendar: ' + config.MH_CUIDAR_LINK);
   if (config.FACEBOOK_URL) linhas.push('', 'Também estamos no Facebook: ' + config.FACEBOOK_URL);
+  if (config.TIKTOK_URL) linhas.push('TikTok: ' + config.TIKTOK_URL);
+  if (config.INSTAGRAM_CLINICA_URL) linhas.push('Instagram: ' + config.INSTAGRAM_CLINICA_URL);
   linhas.push('', 'Consultas particulares, 60 minutos. Para agendar, responda *1*.');
   return linhas.join('\n');
 }
@@ -122,6 +141,11 @@ function textoMhCuidar() {
     config.MH_CUIDAR_LINK,
     '',
     'Crie sua conta e agende sua consulta por lá.',
+    '',
+    'Vídeos novos todo dia no TikTok e no Instagram:',
+    config.TIKTOK_URL,
+    config.INSTAGRAM_CLINICA_URL,
+    '',
     'Os horários aparecem na página. Se preferir a Gineco na Maraclin, na Santa Casa ou online, responda *1* que eu agendo aqui mesmo.',
   ].join('\n');
 }
@@ -244,6 +268,10 @@ async function processar(sessao, textoRaw, deps) {
           `📅 ${fmtDataCurta(ag.data || '')} às ${ag.hora || ''}`,
           ag.codigo ? `🔖 Código: ${ag.codigo}` : null,
           '',
+          'Acompanhe os vídeos novos da MH Cuidar no TikTok e no Instagram:',
+          config.TIKTOK_URL,
+          config.INSTAGRAM_CLINICA_URL,
+          '',
           'Qualquer mudança, fale aqui que eu encaminho para a clínica. Até lá! 🌸',
         ].filter(Boolean).join('\n'));
         return respostas;
@@ -280,8 +308,8 @@ async function processar(sessao, textoRaw, deps) {
 
   // Fora de um fluxo: classifica a intenção.
   let cls = classificarRegras(texto);
-  if (!cls && /^[1-5]$/.test(t)) {
-    cls = { intencao: ['agendar', 'mh_cuidar', 'minhas_consultas', 'horarios', 'atendente'][Number(t) - 1] };
+  if (!cls && /^[1-6]$/.test(t)) {
+    cls = { intencao: ['agendar', 'mh_cuidar', 'minhas_consultas', 'horarios', 'atendente', 'redes'][Number(t) - 1] };
   }
   if (!cls) {
     const g = await gemini.classificar(texto).catch(() => null);
@@ -314,6 +342,9 @@ async function processar(sessao, textoRaw, deps) {
     }
     case 'mh_cuidar':
       responder(textoMhCuidar());
+      break;
+    case 'redes':
+      responder(textoRedes());
       break;
     case 'minhas_consultas': {
       try {

@@ -22,6 +22,12 @@ module.exports = {
   // Página no Facebook: Mh.cuidar, perfil profissional.
   // Link enviado pelo usuário em 11/11/2026.
   FACEBOOK_URL: process.env.FACEBOOK_URL || 'https://www.facebook.com/people/Mhcuidar/61596125085494/',
+  // Redes da clínica para o cruzamento de engajamento (16/11/2026):
+  // todo vídeo do Facebook/Instagram vai também para o TikTok, e o
+  // agente divulga as três redes para quem fala com ele no WhatsApp.
+  TIKTOK_URL: process.env.TIKTOK_URL || 'https://www.tiktok.com/@mh.cuidarsaude',
+  INSTAGRAM_CLINICA_URL: process.env.INSTAGRAM_CLINICA_URL || 'https://www.instagram.com/mh.cuidarsaude/',
+  INSTAGRAM_DRA_URL: process.env.INSTAGRAM_DRA_URL || 'https://www.instagram.com/dra.mayaramirandasilva/',
   // IA: só Gemini Lite, com cache e parada em 429. Sem chave, o agente
   // funciona só com regras e menu, sem inventar resposta.
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',

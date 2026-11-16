@@ -36,10 +36,17 @@ async function conversa(mensagens) {
 }
 
 (async () => {
-  // Datas em pt-BR.
-  assert.strictEqual(fluxo.parseData('amanhã'), '2026-11-12');
-  assert.strictEqual(fluxo.parseData('14/11'), '2026-11-14');
-  assert.strictEqual(fluxo.parseData('hoje'), '2026-11-11');
+  // Datas em pt-BR, relativas a hoje (o teste antigo fixava 11/11/2026 e
+  // passou a falhar nos dias seguintes; hoje/amanhã valem em qualquer dia).
+  const hoje = fluxo.hojeSP(0);
+  const amanha = fluxo.hojeSP(1);
+  assert.strictEqual(fluxo.parseData('amanhã'), amanha);
+  assert.strictEqual(fluxo.parseData('hoje'), hoje);
+  const daqui10 = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  daqui10.setDate(daqui10.getDate() + 10);
+  const ddmm = `${String(daqui10.getDate()).padStart(2, '0')}/${String(daqui10.getMonth() + 1).padStart(2, '0')}`;
+  const iso10 = `${daqui10.getFullYear()}-${String(daqui10.getMonth() + 1).padStart(2, '0')}-${String(daqui10.getDate()).padStart(2, '0')}`;
+  assert.strictEqual(fluxo.parseData(ddmm), iso10);
 
   // Fluxo completo de agendamento.
   let r = await conversa(['oi', '1', '1', 'amanhã', '09:00', '1', 'Maria da Silva', 'sim']);
@@ -49,12 +56,19 @@ async function conversa(mensagens) {
   assert.strictEqual(chamadas.agendar[0].nome, 'Maria da Silva');
   assert.strictEqual(chamadas.agendar[0].telefone, '5575999999999');
   assert.strictEqual(chamadas.agendar[0].localId, 'maraclin');
-  assert.strictEqual(chamadas.agendar[0].data, '2026-11-12');
+  assert.strictEqual(chamadas.agendar[0].data, amanha);
 
   // MH Cuidar em Muritiba: manda o link, não agenda direto.
   r = await conversa(['2']);
   assert.ok(r.some((x) => x.includes('pepmh-web-production.up.railway.app')), 'deveria mandar o link do MH Cuidar');
   assert.ok(r.some((x) => x.includes('Paulo Souto')), 'deveria mostrar o endereço de Muritiba');
+
+  // Redes sociais: opção 6 do menu e palavra TikTok devolvem os links.
+  r = await conversa(['6']);
+  assert.ok(r.some((x) => x.includes('tiktok.com/@mh.cuidarsaude')), 'opção 6 deveria mostrar o TikTok');
+  assert.ok(r.some((x) => x.includes('instagram.com/mh.cuidarsaude')), 'opção 6 deveria mostrar o Instagram da clínica');
+  r = await conversa(['quero ver os vídeos no tiktok']);
+  assert.ok(r.some((x) => x.includes('tiktok.com/@mh.cuidarsaude')), 'pedido de vídeos deveria mostrar o TikTok');
 
   // Minhas consultas.
   r = await conversa(['3']);
