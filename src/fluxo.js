@@ -154,11 +154,48 @@ function novaSessao() {
   return { etapa: 'idle', dados: {} };
 }
 
+function consultasFuturas(lista) {
+  return (lista || []).filter((a) => a.status !== 'cancelado' && a.data && a.data >= hojeSP(0));
+}
+
 async function processar(sessao, textoRaw, deps) {
   const texto = (textoRaw || '').trim();
   const t = normalizar(texto);
   const respostas = [];
   const responder = (s) => respostas.push(s);
+
+  // Paciente já salva na agenda: não passa pelo menu do agente, vai
+  // direto para a atendente humana. Vale só fora de um fluxo ativo
+  // (etapa idle); dentro de um agendamento ou de um atendimento em
+  // curso, o fluxo atual continua. Se a consulta da agenda falhar,
+  // o atendimento normal continua, sem travar a paciente.
+  if (sessao.etapa === 'idle' && deps.clinica?.meusAgendamentos) {
+    try {
+      const r = await deps.clinica.meusAgendamentos(deps.telefone);
+      const futuras = consultasFuturas(r.agendamentos || []);
+      if (futuras.length) {
+        const a = futuras.sort((x, y) => (x.data + (x.hora || '')).localeCompare(y.data + (y.hora || '')))[0];
+        const nome = a.nome || a.paciente || '';
+        const primeiroNome = nome ? nome.split(' ')[0] : '';
+        sessao.etapa = 'atendimento_humano';
+        await deps.registrarAtendimento({
+          tipo: 'atendente', telefone: deps.telefone,
+          detalhe: `Paciente já agendada: ${nome || deps.telefone} — ${a.tipoConsulta || 'Consulta'} em ${fmtDataCurta(a.data)} às ${a.hora || ''} (${a.localId || ''}). Mensagem: ${texto}`,
+        });
+        responder([
+          primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!',
+          `Vi que você já tem consulta marcada: ${a.tipoConsulta || 'Consulta'} em ${fmtDataCurta(a.data)}${a.hora ? ` às ${a.hora}` : ''}.`,
+          '',
+          'Por isso te encaminhei direto para uma atendente da clínica, sem passar pelo menu. Ela responde aqui mesmo neste número.',
+          `Se preferir, pode ligar para ${config.MH_CUIDAR_TELEFONE}.`,
+          'Para encerrar este atendimento e voltar ao menu, responda *encerrar*.',
+        ].join('\n'));
+        return respostas;
+      }
+    } catch {
+      // Agenda indisponível: segue o atendimento normal.
+    }
+  }
 
   if (/^(menu|ajuda|inicio|voltar)$/.test(t)) {
     sessao.etapa = 'idle';

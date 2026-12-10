@@ -35,6 +35,16 @@ async function conversa(mensagens) {
   return todas;
 }
 
+async function conversaDeps(mensagens, depsCustom) {
+  const sessao = fluxo.novaSessao();
+  const todas = [];
+  for (const m of mensagens) {
+    const r = await fluxo.processar(sessao, m, depsCustom);
+    todas.push(...r);
+  }
+  return todas;
+}
+
 (async () => {
   // Datas em pt-BR, relativas a hoje (o teste antigo fixava 11/11/2026 e
   // passou a falhar nos dias seguintes; hoje/amanhã valem em qualquer dia).
@@ -96,6 +106,22 @@ async function conversa(mensagens) {
   // Atendente.
   r = await conversa(['falar com atendente']);
   assert.strictEqual(fila.filter((f) => f.tipo === 'atendente').length, 1, 'atendente deve ir para a fila');
+
+  // Paciente já salva na agenda (consulta futura): não passa pelo menu,
+  // vai direto para a atendente humana, com o nome e a consulta marcada.
+  const antesAtendente = fila.filter((f) => f.tipo === 'atendente').length;
+  const clinicaFuturo = {
+    ...clinicaMock,
+    async meusAgendamentos() {
+      return { ok: true, agendamentos: [{ data: amanha, hora: '09:00', tipoConsulta: 'Pré-natal', localId: 'maraclin', status: 'aguardando', nome: 'Maria da Silva' }] };
+    },
+  };
+  r = await conversaDeps(['oi'], { ...deps, clinica: clinicaFuturo });
+  assert.ok(r.some((x) => x.includes('Maria')), 'deveria chamar a paciente pelo nome');
+  assert.ok(r.some((x) => x.includes('Pré-natal')), 'deveria mostrar a consulta marcada');
+  assert.ok(r.some((x) => x.includes('atendente')), 'deveria encaminhar para a atendente');
+  assert.ok(!r.some((x) => x.includes('O que você precisa?')), 'não deveria mostrar o menu do agente');
+  assert.strictEqual(fila.filter((f) => f.tipo === 'atendente').length, antesAtendente + 1, 'encaminhamento deve ir para a fila da atendente');
 
   console.log('OK — todos os testes do fluxo passaram.');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });
