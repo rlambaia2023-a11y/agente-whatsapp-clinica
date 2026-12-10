@@ -52,7 +52,7 @@ Pareamento: escaneie o QR com o WhatsApp do número +55 75 98108-9146 (Aparelhos
 | --- | --- |
 | `CLINICA_API_URL` | https://clinica-unica-production.up.railway.app |
 | `NUMERO_AGENTE` | 5575981089146 |
-| `MH_CUIDAR_LINK` | https://pepmh-web-production.up.railway.app/#/ |
+| `MH_CUIDAR_LINK` | https://mhcuidar.com.br/ |
 | `FACEBOOK_URL` | https://www.facebook.com/people/Mhcuidar/61596125085494/ |
 | `TIKTOK_URL` | https://www.tiktok.com/@mh.cuidarsaude |
 | `INSTAGRAM_CLINICA_URL` | https://www.instagram.com/mh.cuidarsaude/ |

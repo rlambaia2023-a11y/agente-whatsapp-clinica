@@ -60,7 +60,7 @@ async function conversa(mensagens) {
 
   // MH Cuidar em Muritiba: manda o link, não agenda direto.
   r = await conversa(['2']);
-  assert.ok(r.some((x) => x.includes('pepmh-web-production.up.railway.app')), 'deveria mandar o link do MH Cuidar');
+  assert.ok(r.some((x) => x.includes('mhcuidar.com.br')), 'deveria mandar o link do MH Cuidar');
   assert.ok(r.some((x) => x.includes('Paulo Souto')), 'deveria mostrar o endereço de Muritiba');
 
   // Redes sociais: opção 6 do menu e palavra TikTok devolvem os links.
