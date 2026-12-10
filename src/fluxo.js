@@ -86,7 +86,7 @@ function classificarRegras(texto) {
   return null;
 }
 
-const MENU = `Olá! Aqui é o atendimento da MH Cuidar / Dra. Mayara Miranda. 🌸
+const MENU = `Olá! Aqui é o atendimento da MH Cuidar / Dra. Mayara Miranda, agende sua consulta no nosso site: mhcuidar.com.br e teremos um grande prazer em atender . 🌸
 
 O que você precisa?
 1️⃣ Agendar consulta (Maraclin, Santa Casa ou online)
@@ -94,7 +94,6 @@ O que você precisa?
 3️⃣ Ver minhas consultas
 4️⃣ Horários e endereços
 5️⃣ Falar com uma atendente
-6️⃣ Vídeos e redes sociais
 
 É só responder com o número ou escrever o que precisa.`;
 
@@ -345,15 +344,15 @@ async function processar(sessao, textoRaw, deps) {
 
   // Fora de um fluxo: classifica a intenção.
   let cls = classificarRegras(texto);
-  if (!cls && /^[1-6]$/.test(t)) {
-    cls = { intencao: ['agendar', 'mh_cuidar', 'minhas_consultas', 'horarios', 'atendente', 'redes'][Number(t) - 1] };
+  if (!cls && /^[1-5]$/.test(t)) {
+    cls = { intencao: ['agendar', 'mh_cuidar', 'minhas_consultas', 'horarios', 'atendente'][Number(t) - 1] };
   }
   if (!cls) {
     const g = await gemini.classificar(texto).catch(() => null);
     if (g?.intencao) cls = g;
   }
   if (!cls) {
-    responder('Não entendi bem. ' + MENU);
+    responder(MENU);
     return respostas;
   }
 

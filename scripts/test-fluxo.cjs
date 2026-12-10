@@ -73,12 +73,18 @@ async function conversaDeps(mensagens, depsCustom) {
   assert.ok(r.some((x) => x.includes('mhcuidar.com.br')), 'deveria mandar o link do MH Cuidar');
   assert.ok(r.some((x) => x.includes('Paulo Souto')), 'deveria mostrar o endereço de Muritiba');
 
-  // Redes sociais: opção 6 do menu e palavra TikTok devolvem os links.
-  r = await conversa(['6']);
-  assert.ok(r.some((x) => x.includes('tiktok.com/@mh.cuidarsaude')), 'opção 6 deveria mostrar o TikTok');
-  assert.ok(r.some((x) => x.includes('instagram.com/mh.cuidarsaude')), 'opção 6 deveria mostrar o Instagram da clínica');
+  // Mensagem que o agente não entende: não diz "não entendi", mostra
+  // o menu novo, com o site mhcuidar.com.br e só as opções 1 a 5.
+  r = await conversa(['blablabla xyz']);
+  assert.ok(r.some((x) => x.includes('mhcuidar.com.br')), 'mensagem desconhecida deveria mostrar o menu com o site');
+  assert.ok(r.some((x) => x.includes('Falar com uma atendente')), 'menu deveria ter a opção 5');
+  assert.ok(!r.some((x) => x.toLowerCase().includes('não entendi')), 'menu não deveria dizer "não entendi"');
+  assert.ok(!r.some((x) => x.includes('Vídeos e redes sociais')), 'menu novo não deveria ter a opção 6');
+
+  // Redes sociais: palavra TikTok devolve os links (a opção 6 saiu do menu).
   r = await conversa(['quero ver os vídeos no tiktok']);
   assert.ok(r.some((x) => x.includes('tiktok.com/@mh.cuidarsaude')), 'pedido de vídeos deveria mostrar o TikTok');
+  assert.ok(r.some((x) => x.includes('instagram.com/mh.cuidarsaude')), 'pedido de vídeos deveria mostrar o Instagram da clínica');
 
   // Minhas consultas.
   r = await conversa(['3']);
