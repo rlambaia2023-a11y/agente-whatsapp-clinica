@@ -16,7 +16,9 @@ const avisos = require('./avisos');
 const crypto = require('crypto');
 const tokenOk = (req) => { const t = config.AVISOS_TOKEN, h = String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''); return t.length >= 24 && h.length === t.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(t)); };
 
-const VERSAO = '1.2.0';
+// A versão vem do package.json, para o /health acompanhar cada
+// deploy sem precisar lembrar de trocar uma constante aqui.
+const VERSAO = require('../package.json').version;
 
 function enviar(res, status, obj) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
