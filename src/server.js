@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     return enviar(res, 200, { ok: true, servico: 'agente-whatsapp-clinica', versao: VERSAO, whatsapp: agente.status().estado, numeroAgente: config.NUMERO_AGENTE, clinicaApi: config.CLINICA_API_URL, ia: gemini.status() });
   }
   if (req.method === 'GET' && url.pathname === '/status') {
-    return enviar(res, 200, { ok: true, whatsapp: agente.status(), ia: gemini.status(), facebookUrlConfigurada: Boolean(config.FACEBOOK_URL), avisosNaFila: avisos.pendentes() });
+    return enviar(res, 200, { ok: true, whatsapp: agente.status(), ia: gemini.status(), facebookUrlConfigurada: Boolean(config.FACEBOOK_URL), avisosNaFila: avisos.pendentes(), semRespostaQuantidade: config.NUMEROS_SEM_RESPOSTA.length });
   }
   if (req.method === 'GET' && url.pathname === '/qr.png') {
     const st = agente.status();
