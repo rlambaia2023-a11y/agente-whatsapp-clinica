@@ -1,5 +1,8 @@
 // Teste local do fluxo, sem WhatsApp e sem Gemini.
 // Roda: npm test
+// A lista de números sem resposta vem por variável de ambiente; no teste
+// usa um número fictício, para nenhum número real ficar no repositório.
+process.env.NUMEROS_SEM_RESPOSTA = '5571000000000';
 const assert = require('node:assert');
 const fluxo = require('../src/fluxo');
 
@@ -128,6 +131,13 @@ async function conversaDeps(mensagens, depsCustom) {
   assert.ok(r.some((x) => x.includes('atendente')), 'deveria encaminhar para a atendente');
   assert.ok(!r.some((x) => x.includes('O que você precisa?')), 'não deveria mostrar o menu do agente');
   assert.strictEqual(fila.filter((f) => f.tipo === 'atendente').length, antesAtendente + 1, 'encaminhamento deve ir para a fila da atendente');
+
+  // Número sem resposta: o agente ignora em silêncio, sem menu, sem
+  // consulta à agenda e sem registrar atendimento.
+  const antesFila = fila.length;
+  r = await conversaDeps(['oi'], { ...deps, telefone: '5571000000000' });
+  assert.deepStrictEqual(r, [], 'número sem resposta não deveria receber nada');
+  assert.strictEqual(fila.length, antesFila, 'número sem resposta não deveria ir para a fila');
 
   console.log('OK — todos os testes do fluxo passaram.');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });

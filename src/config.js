@@ -32,7 +32,11 @@ module.exports = {
   // funciona só com regras e menu, sem inventar resposta.
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
   GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
-  // Avisos do PEPMH: chave que o PEPMH envia no cabeçalho Authorization e número que recebe
+  // Números que o agente NÃO responde: quando mandam mensagem, o agente
+  // ignora em silêncio, sem menu e sem registrar atendimento. Lista por
+  // variável de ambiente (separada por vírgula, só dígitos), para os
+  // números não ficarem no repositório. Definida pelo usuário em 10/12/2026.
+  NUMEROS_SEM_RESPOSTA: (process.env.NUMEROS_SEM_RESPOSTA || '').split(',').map((s) => s.replace(/\D/g, '')).filter(Boolean),
   // (vazio = o próprio WhatsApp da MH, na conversa "mensagem para si").
   AVISOS_TOKEN: process.env.AVISOS_TOKEN || '',
   AVISOS_PARA: (process.env.AVISOS_PARA || '').replace(/\D/g, ''),

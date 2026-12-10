@@ -163,6 +163,15 @@ async function processar(sessao, textoRaw, deps) {
   const respostas = [];
   const responder = (s) => respostas.push(s);
 
+  // Números sem resposta (lista do usuário, 10/12/2026): o agente ignora
+  // a mensagem em silêncio, sem menu, sem consulta à agenda e sem
+  // registrar atendimento. Vale antes de qualquer outro fluxo.
+  const tel = String(deps.telefone || '').replace(/\D/g, '');
+  if (tel && config.NUMEROS_SEM_RESPOSTA.includes(tel)) {
+    console.log('[sem-resposta] ignorando mensagem de', tel);
+    return respostas;
+  }
+
   // Paciente já salva na agenda: não passa pelo menu do agente, vai
   // direto para a atendente humana. Vale só fora de um fluxo ativo
   // (etapa idle); dentro de um agendamento ou de um atendimento em

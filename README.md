@@ -11,6 +11,7 @@ Atende clientes no WhatsApp do número **+55 75 98108-9146**.
 5. **Paciente já salva na agenda**: quem já tem consulta futura marcada (consultada pelo telefone na Clínica Única) não passa pelo menu do agente — vai direto para uma atendente humana, com o nome e a consulta marcada na mensagem e o pedido registrado na fila `data/atendimento-pendente.jsonl`.
 5. **Vídeos e redes sociais**: divulga o TikTok, o Instagram da clínica e o Instagram da Doutora quando a paciente pede, e convida a seguir as redes ao confirmar um agendamento. Todo Reel novo vai para Facebook, Instagram e TikTok. A opção 6 saiu do menu na v1.2.1.
 6. **Menu novo (v1.2.1)**: quando a mensagem não é entendida, o agente não diz "não entendi": mostra o menu com o site mhcuidar.com.br e só as opções 1 a 5.
+7. **Números sem resposta (v1.2.2)**: números na variável `NUMEROS_SEM_RESPOSTA` (separados por vírgula, só dígitos) são ignorados em silêncio pelo agente — sem menu, sem consulta à agenda e sem registro na fila. Os números não ficam no repositório; a lista está em `NAO-ENVIAR.md`.
 
 ## Como funciona
 
