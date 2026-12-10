@@ -1,6 +1,6 @@
 {
   "name": "agente-whatsapp-clinica",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "Agente de WhatsApp para clientes da MH Cuidar / Dra. Mayara Miranda. Responde dúvidas, agenda na Clínica Única (Maraclin, Santa Casa e online) e direciona para o agendamento MH Cuidar em Muritiba. Só Gemini Lite, sem OpenAI.",
   "private": true,
   "license": "MIT",

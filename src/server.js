@@ -13,6 +13,7 @@ const agente = require('./agente');
 const gemini = require('./gemini');
 const bot = require('./bot');
 const avisos = require('./avisos');
+const usuarios = require('./usuarios');
 const crypto = require('crypto');
 const tokenOk = (req) => { const t = config.AVISOS_TOKEN, h = String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''); return t.length >= 24 && h.length === t.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(t)); };
 
@@ -38,7 +39,7 @@ const server = http.createServer(async (req, res) => {
     return enviar(res, 200, { ok: true, servico: 'agente-whatsapp-clinica', versao: VERSAO, whatsapp: agente.status().estado, numeroAgente: config.NUMERO_AGENTE, clinicaApi: config.CLINICA_API_URL, ia: gemini.status() });
   }
   if (req.method === 'GET' && url.pathname === '/status') {
-    return enviar(res, 200, { ok: true, whatsapp: agente.status(), ia: gemini.status(), facebookUrlConfigurada: Boolean(config.FACEBOOK_URL), avisosNaFila: avisos.pendentes(), semRespostaQuantidade: config.NUMEROS_SEM_RESPOSTA.length });
+    return enviar(res, 200, { ok: true, whatsapp: agente.status(), ia: gemini.status(), facebookUrlConfigurada: Boolean(config.FACEBOOK_URL), avisosNaFila: avisos.pendentes(), semRespostaQuantidade: config.NUMEROS_SEM_RESPOSTA.length, usuariosConhecidos: usuarios.quantidade() });
   }
   if (req.method === 'GET' && url.pathname === '/qr.png') {
     const st = agente.status();

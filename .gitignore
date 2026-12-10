@@ -3,3 +3,5 @@ node_modules/
 data/wa-session/
 data/wa-qr.png
 data/atendimento-pendente.jsonl
+data/avisos-pendentes.jsonl
+data/usuarios-conhecidos.json

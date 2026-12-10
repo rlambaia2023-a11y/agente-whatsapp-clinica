@@ -43,6 +43,15 @@ function jidDe(numero) {
 function numeroDe(jid) {
   return String(jid || '').split('@')[0].replace(/\D/g, '');
 }
+// Número de quem mandou a mensagem. O WhatsApp pode entregar a conversa
+// com o LID no remoteJid (ex.: 123456@lid) e o número real só no
+// remoteJidAlt (ex.: 5571991953684@s.whatsapp.net). Sem olhar o Alt, o
+// número sai errado e o bloqueio por número não funciona.
+function numeroDeMensagem(m) {
+  const alt = m.key?.remoteJidAlt;
+  if (alt && String(alt).endsWith('@s.whatsapp.net')) return numeroDe(alt);
+  return numeroDe(m.key?.remoteJid);
+}
 function textoDe(m) {
   return (m.message?.conversation || m.message?.extendedTextMessage?.text || '').trim();
 }
@@ -195,4 +204,4 @@ function status() {
   };
 }
 
-module.exports = { iniciar, enviar, status, reconnect, resetSession, requestPairingCode, textoDe, numeroDe, jidDe, QR_PATH };
+module.exports = { iniciar, enviar, status, reconnect, resetSession, requestPairingCode, textoDe, numeroDe, numeroDeMensagem, jidDe, QR_PATH };

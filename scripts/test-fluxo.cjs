@@ -2,9 +2,18 @@
 // Roda: npm test
 // A lista de números sem resposta vem por variável de ambiente; no teste
 // usa um número fictício, para nenhum número real ficar no repositório.
+// DATA_DIR vai para um diretório temporário, para o arquivo de usuários
+// conhecidos e a fila de avisos do teste não tocarem em data/ real.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 process.env.NUMEROS_SEM_RESPOSTA = '5571000000000';
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'agente-teste-'));
 const assert = require('node:assert');
 const fluxo = require('../src/fluxo');
+const agente = require('../src/agente');
+const usuarios = require('../src/usuarios');
+const bot = require('../src/bot');
 
 const chamadas = { agendar: [] };
 const fila = [];
@@ -138,6 +147,59 @@ async function conversaDeps(mensagens, depsCustom) {
   r = await conversaDeps(['oi'], { ...deps, telefone: '5571000000000' });
   assert.deepStrictEqual(r, [], 'número sem resposta não deveria receber nada');
   assert.strictEqual(fila.length, antesFila, 'número sem resposta não deveria ir para a fila');
+
+  // LID: quando o WhatsApp entrega a conversa com LID no remoteJid, o
+  // número real vem no remoteJidAlt e é ele que vale para o bloqueio.
+  // Sem isso, um número bloqueado que chega via LID passava pelo menu.
+  assert.strictEqual(
+    agente.numeroDeMensagem({ key: { remoteJid: '123456@lid', remoteJidAlt: '5571000000000@s.whatsapp.net' } }),
+    '5571000000000', 'LID deveria resolver o número pelo remoteJidAlt');
+  assert.strictEqual(
+    agente.numeroDeMensagem({ key: { remoteJid: '5575999999999@s.whatsapp.net' } }),
+    '5575999999999', 'sem LID deveria usar o remoteJid');
+  assert.strictEqual(
+    agente.numeroDeMensagem({ key: { remoteJid: '123456@lid' } }),
+    '123456', 'sem Alt deveria cair para o remoteJid');
+
+  // Novo usuário (v1.3.0): registro em arquivo, sem repetir.
+  assert.strictEqual(usuarios.ehNovo('5575911112222'), true, 'número nunca visto deveria ser novo');
+  assert.strictEqual(usuarios.registrar('5575911112222'), true, 'primeiro registro deveria dizer que era novo');
+  assert.strictEqual(usuarios.ehNovo('5575911112222'), false, 'depois de registrar não deveria ser novo');
+  assert.strictEqual(usuarios.registrar('5575911112222'), false, 'segundo registro não deveria dizer que era novo');
+  assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'usuarios-conhecidos.json')), 'deveria gravar o arquivo de usuários conhecidos');
+
+  // Boas-vindas + aviso de novo usuário no bot: primeira mensagem recebe
+  // a boas-vindas antes do menu; a segunda, do mesmo número, não.
+  // A API da clínica é simulada aqui, para o teste não depender de rede.
+  global.fetch = async () => ({ ok: true, json: async () => ({ ok: true, agendamentos: [] }) });
+  const enviadas = [];
+  const sockMock = { async sendMessage(jid, { text }) { enviadas.push({ jid, text }); } };
+  const msg = (numero) => ({ key: { remoteJid: `${numero}@s.whatsapp.net` }, message: { conversation: 'oi' } });
+  await bot.handleMessage(msg('5575922223333'), sockMock);
+  assert.ok(enviadas.length >= 2, 'novo usuário deveria receber boas-vindas + menu');
+  assert.ok(enviadas[0].text.includes('Seja bem-vinda'), 'primeira mensagem deveria ser a boas-vindas');
+  assert.ok(enviadas.some((e) => e.text.includes('mhcuidar.com.br')), 'novo usuário deveria receber o menu');
+  const avisoNovo = fs.readFileSync(path.join(process.env.DATA_DIR, 'avisos-pendentes.jsonl'), 'utf8');
+  assert.ok(avisoNovo.includes('Novo usuário'), 'novo usuário deveria gerar aviso para a clínica');
+  assert.ok(avisoNovo.includes('92222-3333'), 'o aviso deveria trazer o número do novo usuário');
+  const antes = enviadas.length;
+  await bot.handleMessage(msg('5575922223333'), sockMock);
+  assert.ok(!enviadas.slice(antes).some((e) => e.text.includes('Seja bem-vinda')), 'segunda mensagem não deveria repetir a boas-vindas');
+
+  // Novo usuário via LID: o número real vem no remoteJidAlt, e é ele
+  // que vale para a boas-vindas — o LID sozinho não pode parecer novo.
+  const enviadasLid = [];
+  const sockLid = { async sendMessage(jid, { text }) { enviadasLid.push({ jid, text }); } };
+  await bot.handleMessage({ key: { remoteJid: '999888@lid', remoteJidAlt: '5575933334444@s.whatsapp.net' }, message: { conversation: 'oi' } }, sockLid);
+  assert.ok(enviadasLid[0].text.includes('Seja bem-vinda'), 'usuário novo via LID deveria receber boas-vindas');
+  assert.ok(!usuarios.ehNovo('5575933334444'), 'usuário via LID deveria ficar registrado pelo número real');
+
+  // Número sem resposta no bot: nem boas-vindas, nem menu, nem aviso.
+  const enviadasBloq = [];
+  const sockBloq = { async sendMessage(jid, { text }) { enviadasBloq.push({ jid, text }); } };
+  await bot.handleMessage(msg('5571000000000'), sockBloq);
+  assert.deepStrictEqual(enviadasBloq, [], 'número sem resposta não deveria receber nada no bot');
+  assert.ok(usuarios.ehNovo('5571000000000'), 'número sem resposta não deveria virar usuário conhecido');
 
   console.log('OK — todos os testes do fluxo passaram.');
 })().catch((e) => { console.error('FALHOU:', e.message); process.exit(1); });
